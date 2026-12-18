@@ -17,7 +17,7 @@
   </p>
 
   <p align="center">
-    <a href="https://github.com/Kc1t/alethe-orchestrate-skill/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Kc1t/alethe-orchestrate-skill/actions/workflows/ci.yml/badge.svg"></a>
+    <a href="https://github.com/IgorPLobo15/alethe-orchestrate-skill/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/IgorPLobo15/alethe-orchestrate-skill/actions/workflows/ci.yml/badge.svg"></a>
     <a href="./CHANGELOG.md"><img alt="Skill version" src="https://img.shields.io/badge/skill-v24-4f46e5?style=flat-square"></a>
     <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
     <img alt="Python 3.9+ optional" src="https://img.shields.io/badge/python-3.9%2B%20optional-3776ab?style=flat-square&logo=python&logoColor=white">
@@ -28,22 +28,32 @@
   <p align="center"><b>English</b> · <a href="./README.pt-BR.md">Português (BR)</a></p>
 </div>
 
+## Codex and Cursor fork
+
+Codex handles edits and tests. For Gemini or Claude reviews, use `provider: cursor`
+with `mode: read-only`. This adapter uses the Cursor CLI session in Ask mode.
+No standalone Claude Code or Antigravity account is required. Automatic routing uses Codex.
+See [playbooks.yaml](skills/alethe/playbooks.yaml) for the nine Codex IDs and Cursor tiers.
+Run `cursor-agent models` to check availability. Cursor quota and cost are unknown.
+Existing user playbooks take precedence. The documentation below also covers
+providers supported by [upstream](https://github.com/Kc1t/alethe-orchestrate-skill).
+
 ## Install
 
 ```sh
-npx skills add Kc1t/alethe-orchestrate-skill
+npx skills add IgorPLobo15/alethe-orchestrate-skill
 ```
 
 <details>
 <summary>Claude Code plugin, Codex plugin or by hand</summary>
 
 ```text
-/plugin marketplace add Kc1t/alethe-orchestrate-skill
+/plugin marketplace add IgorPLobo15/alethe-orchestrate-skill
 /plugin install alethe-orchestrate@alethe
 ```
 
 ```sh
-codex plugin marketplace add Kc1t/alethe-orchestrate-skill
+codex plugin marketplace add IgorPLobo15/alethe-orchestrate-skill
 codex plugin add alethe-orchestrate@alethe
 ```
 

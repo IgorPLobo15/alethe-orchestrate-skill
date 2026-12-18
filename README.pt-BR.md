@@ -17,7 +17,7 @@
   </p>
 
   <p align="center">
-    <a href="https://github.com/Kc1t/alethe-orchestrate-skill/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Kc1t/alethe-orchestrate-skill/actions/workflows/ci.yml/badge.svg"></a>
+    <a href="https://github.com/IgorPLobo15/alethe-orchestrate-skill/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/IgorPLobo15/alethe-orchestrate-skill/actions/workflows/ci.yml/badge.svg"></a>
     <a href="./CHANGELOG.md"><img alt="Versão da skill" src="https://img.shields.io/badge/skill-v24-4f46e5?style=flat-square"></a>
     <a href="./LICENSE"><img alt="Licença" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
     <img alt="Python 3.9+ opcional" src="https://img.shields.io/badge/python-3.9%2B%20optional-3776ab?style=flat-square&logo=python&logoColor=white">
@@ -28,22 +28,40 @@
   <p align="center"><a href="./README.md">English</a> · <b>Português (BR)</b></p>
 </div>
 
+## Fork para Codex e Cursor
+
+O Codex implementa e testa. Para pedir uma segunda opinião ao Gemini ou ao Claude,
+use o provedor `cursor` com `mode: read-only`. O adaptador usa a sessão do Cursor CLI
+(`cursor-agent`) em modo de consulta. Não requer Claude Code nem Antigravity.
+
+| Nível | Codex | Cursor |
+|---|---|---|
+| Econômico | gpt-6-luna | Gemini 3.5 Flash |
+| Padrão | gpt-6.2-sol | Claude Sonnet 5 Thinking High |
+| Forte | gpt-6.3-astra | Claude Opus 5 Thinking High |
+
+Veja os nove modelos do Codex e os IDs do Cursor em [playbooks.yaml](skills/alethe/playbooks.yaml).
+Confira a disponibilidade com `cursor-agent models`. O modo automático usa o Codex.
+A cota e o custo do Cursor ficam indeterminados. Modelos sem preço cadastrado não têm estimativa.
+Uma configuração local anterior tem prioridade sobre os padrões do fork.
+A documentação abaixo também descreve os demais provedores do [projeto original](https://github.com/Kc1t/alethe-orchestrate-skill).
+
 ## Instalação
 
 ```sh
-npx skills add Kc1t/alethe-orchestrate-skill
+npx skills add IgorPLobo15/alethe-orchestrate-skill
 ```
 
 <details>
 <summary>Plugin do Claude Code, plugin do Codex ou manual</summary>
 
 ```text
-/plugin marketplace add Kc1t/alethe-orchestrate-skill
+/plugin marketplace add IgorPLobo15/alethe-orchestrate-skill
 /plugin install alethe-orchestrate@alethe
 ```
 
 ```sh
-codex plugin marketplace add Kc1t/alethe-orchestrate-skill
+codex plugin marketplace add IgorPLobo15/alethe-orchestrate-skill
 codex plugin add alethe-orchestrate@alethe
 ```
 

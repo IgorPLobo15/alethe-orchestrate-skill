@@ -1,0 +1,60 @@
+providers: [claude, codex]
+
+tiers:
+  cheap:
+    claude: { model: haiku, effort: low }
+    codex: { effort: low }
+  standard:
+    claude: { model: sonnet, effort: medium }
+    codex: { effort: medium }
+  strong:
+    claude: { model: opus, effort: high }
+    codex: { effort: high }
+
+quota:
+  criticalThreshold: 80
+  stopAt: 95
+  whenLow: switch-provider
+  onBothCritical: ask
+  whenSpare: spend-strong
+  spareWithinHours: 24
+  spareMinLeft: 30
+  planEnds: {}
+
+passive:
+  checkEveryMinutes: 15
+  spendStepUsd: 5
+  prefer: [codex, claude]
+  askAboveWorkers: 2
+
+budget:
+  warnAt: 80
+  whenLow: finish-and-report
+
+profile: base
+profiles:
+  base:
+    name: Base
+    summary: Each tier on its usual model.
+  savings:
+    name: Savings
+    summary: One step cheaper on every tier.
+    quota: { criticalThreshold: 70, stopAt: 90 }
+    tiers:
+      standard:
+        claude: { model: haiku, effort: medium }
+        codex: { effort: low }
+      strong:
+        claude: { model: sonnet, effort: high }
+        codex: { effort: medium }
+  aggressive:
+    name: Aggressive
+    summary: One step stronger on every tier, spending more of each window before switching.
+    quota: { criticalThreshold: 95, stopAt: 98 }
+    tiers:
+      cheap:
+        claude: { model: sonnet, effort: low }
+        codex: { effort: medium }
+      standard:
+        claude: { model: opus, effort: medium }
+        codex: { effort: high }

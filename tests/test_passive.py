@@ -721,7 +721,7 @@ class PassiveTest(unittest.TestCase):
                                ("prefer", ["unknown"]), ("prefer", []), ("typo", 2)):
             parsed["passive"] = {field: invalid}
             self.assertTrue(any("passive." + field in error for error in r.playbook_structure_errors(parsed)), field)
-        parsed["passive"] = {"checkEveryMinutes": 0.5, "prefer": ["claude"]}
+        parsed["passive"] = {"checkEveryMinutes": 0.5, "prefer": ["cursor"]}
         self.assertEqual(r.playbook_structure_errors(parsed), [])
 
     def test_hook_errors_are_silent_and_missing_transcript_is_unknown(self):

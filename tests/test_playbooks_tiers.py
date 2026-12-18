@@ -112,7 +112,15 @@ class PlaybookSettingsTest(unittest.TestCase):
         self.addCleanup(os.chdir, previous_cwd)
         self.policy = self.root / "policy.json"
         self.playbooks = self.root / runner.USER_PLAYBOOKS_FILE
-        self.bundled = runner.bundled_playbooks_path().read_text(encoding="utf-8")
+        # These compatibility cases exercise the original Claude tiers and unpinned Codex defaults.
+        bundled = runner.bundled_playbooks_path().read_text(encoding="utf-8")
+        legacy = Path(__file__).with_name("legacy_profile.yaml").read_text(encoding="utf-8")
+        self.bundled = bundled[:bundled.index("providers: [")] + legacy + "\n" + bundled[bundled.index("pickOrder:"):]
+        fixture = self.root / "legacy.yaml"
+        fixture.write_text(self.bundled, encoding="utf-8")
+        original = mock.patch.object(runner, "bundled_playbooks_path", return_value=fixture)
+        original.start()
+        self.addCleanup(original.stop)
         patcher = mock.patch.dict(os.environ, {
             "ALETHE_ORCHESTRATE_POLICY": str(self.policy),
             "ALETHE_ORCHESTRATE_PLAYBOOKS": str(self.playbooks),

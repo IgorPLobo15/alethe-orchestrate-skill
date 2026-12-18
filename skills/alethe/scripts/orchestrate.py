@@ -54,7 +54,7 @@ MODE_GOALS = {
     "max": "get the most out of the available agents: delegate every bounded unit by default, parallel waves, strong reviewers and best-of-n on hard calls",
     "freestyle": "watch over cost and quota and suggest cheaper routes, without orchestrating",
 }
-PASSIVE_DEFAULTS = {"checkEveryMinutes": 15, "spendStepUsd": 5, "prefer": ["codex", "claude"], "askAboveWorkers": 2}
+PASSIVE_DEFAULTS = {"checkEveryMinutes": 15, "spendStepUsd": 5, "prefer": ["codex"], "askAboveWorkers": 2}
 MODE_FREESTYLE = (
     "Work as usual, with no playbook, plan or waves. Check quota before long or heavy steps. When a "
     "cheaper or better route exists, say so in one line, at most once per reply and not again after the user "
@@ -2547,7 +2547,13 @@ def validate_plan(
                                "promptFlag": adapter.get("promptFlag")})
         elif requested_provider == "custom":
             normalized.update(validate_custom(item, worker_id, policy["trust"]))
-        chosen_provider = choose_provider(requested_provider, normalized, policy)
+        routing_policy = policy
+        if "cursor" in adapters and set(settings["providers"]) == {"codex", "cursor"}:
+            # Custom adapters require explicit selection. Never fall back to standalone CLIs.
+            routing_policy = {**policy, "providerOrder": [p for p in policy["providerOrder"] if p == "codex"]}
+            if adapter_id == "cursor" and mode != "read-only":
+                raise PlanError("Cursor uses ask mode in this profile. Use Codex for writes.")
+        chosen_provider = choose_provider(requested_provider, normalized, routing_policy)
         normalized["provider"] = chosen_provider
         if chosen_provider == requested_provider:
             normalized["routingNote"] = None
@@ -5563,11 +5569,11 @@ def passive_brief(settings: Dict[str, Any]) -> str:
         "bounded scouting, checked edits, tests or finished-diff reviews; keep small/ambiguous/design/coupled "
         "work and integration. Honor billing/passive.prefer: Codex first with fresh 5h/week (or month) below "
         "quota.criticalThreshold; unused subscription quota expires. Use one-worker economy via "
-        "new/run --detach/wait; pin model/effort. If low/context-bound, use cheaper Agent haiku/sonnet. "
+        "new/run --detach/wait; pin model/effort. If low, ask before using another provider. "
         "Announce delegation in one line. Auto-delegate only to fresh-room subscription workers (default billing); "
         "API/unknown/stale needs approval. "
         f"Ask above {settings['askAboveWorkers']} parallel workers, on low providers, higher cost or past quota.stopAt. "
-        "Suggest /model sonnet once as routine spend climbs; user chooses. "
+        "Suggest a cheaper configured model as spend climbs. "
         "/alethe off: project; /alethe off everywhere: all."
     )
 

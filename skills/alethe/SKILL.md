@@ -8,6 +8,19 @@ metadata:
 
 # Orchestrate CLI workers
 
+## Codex and Cursor fork
+
+Use Codex for implementation and tests. For an independent review, research or planning
+with Gemini or Claude, select provider `cursor` explicitly with mode `read-only` and a tier.
+Use the Cursor adapter even if a standalone Claude executable is found. Never require
+separate Claude or Google credentials. Keep Cursor effort unset because its model ID
+encodes the variant. Do not add --force. Check availability with `cursor-agent models`.
+Respect the approval rules for unknown quota. Keep Codex first in passive mode.
+During setup, preserve the bundled models and adapter, and check for an existing user
+playbook before changing settings. Use the configured catalog for suggestions. Historical
+prices and cached models do not imply account access.
+
+
 Finish the work with the least lead context and the cheapest capable workers, or the strongest
 mix when the user asks. Plan, delegate bounded units, and integrate results supported by evidence.
 
@@ -108,17 +121,13 @@ Prefer Codex while every main window it reports (5h and week, or only month on C
 known, fresh and below `quota.criticalThreshold`: its subscription quota left at reset is lost. Honor `billing` in
 `alethe-prices.json` and `passive.prefer`; compare API prices and ask before using that provider,
 even if its rate-limit windows have room. Run each bounded Codex unit as a one-worker `economy`
-wave through `new`, `run --detach`, and `wait`, pinning model and effort. When Codex is low or the unit needs
-this conversation's context, use the agent's own cheaper subagents instead: in Claude Code,
-the Agent tool with `model: haiku` or `sonnet`, and a pinned effort where supported. Unknown
-quota is not evidence of spare room; ask before routing on unknown/stale readings, without
-refreshing Claude from a hook. Cheaper subagents must meet the same billing and quota conditions.
+wave through `new`, `run --detach`, and `wait`, pinning model and effort. When Codex is low, keep context-dependent work with the lead. For independent read-only
+analysis, offer Cursor and ask before using unknown or stale quota. Do not refresh Claude
+or Antigravity to estimate Cursor usage.
 
-Say it in one line when delegating, without confirmation: "Handing the test sweep to Codex
-(5h at 4%) to save Opus." Ask first before more than `passive.askAboveWorkers` (default 2)
-parallel workers, anything on a low provider, anything costing more than doing it yourself,
-or passing `quota.stopAt`. When spend climbs on routine work, suggest `/model sonnet` once;
-the lead model is the user's choice.
+Announce delegation in one line. Ask before more than `passive.askAboveWorkers` (default 2)
+parallel workers, using a low provider, spending more than doing the task yourself or
+passing `quota.stopAt`. The user chooses the lead model.
 
 The hook gives a short brief on the first prompt, then stays quiet until a time, spend or quota
 check is due, including during long tool turns. `spend` reads Claude Code JSONL locally, separates

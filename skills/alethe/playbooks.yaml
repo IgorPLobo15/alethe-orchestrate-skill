@@ -20,18 +20,31 @@ principles:
   - Cheap models triage and skip; judging whether code is correct takes the standard tier or above.
   - A risky unit never runs on the cheap tier, and its diff goes through review-gate.
 
-providers: [claude, codex]
+providers: [codex, cursor]
+
+models:
+  codex: [gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-terra, gpt-6.1-sol, gpt-6-astra, gpt-6-sol, gpt-6-luna, gpt-5.6-luna]
+  cursor: [gemini-3.5-flash, gemini-3-flash, claude-haiku-5-5-thinking-high, claude-sonnet-5-thinking-high, claude-opus-5-thinking-high]
+
+adapters:
+  cursor:
+    checked: true
+    command: cursor-agent
+    args: [--print, --mode, ask, --output-format, text]
+    promptTransport: stdin
+    outputFormat: text
+    modelFlag: --model
 
 tiers:
   cheap:
-    claude: { model: haiku, effort: low }
-    codex: { effort: low }
+    cursor: { model: gemini-3.5-flash }
+    codex: { model: gpt-6-luna, effort: low }
   standard:
-    claude: { model: sonnet, effort: medium }
-    codex: { effort: medium }
+    cursor: { model: claude-sonnet-5-thinking-high }
+    codex: { model: gpt-6.2-sol, effort: medium }
   strong:
-    claude: { model: opus, effort: high }
-    codex: { effort: high }
+    cursor: { model: claude-opus-5-thinking-high }
+    codex: { model: gpt-6.3-astra, effort: high }
 
 quota:
   criticalThreshold: 80
@@ -46,7 +59,7 @@ quota:
 passive:
   checkEveryMinutes: 15
   spendStepUsd: 5
-  prefer: [codex, claude]
+  prefer: [codex]
   askAboveWorkers: 2
 
 budget:
@@ -64,22 +77,22 @@ profiles:
     quota: { criticalThreshold: 70, stopAt: 90 }
     tiers:
       standard:
-        claude: { model: haiku, effort: medium }
-        codex: { effort: low }
+        cursor: { model: gemini-3.5-flash }
+        codex: { model: gpt-6-luna, effort: low }
       strong:
-        claude: { model: sonnet, effort: high }
-        codex: { effort: medium }
+        cursor: { model: claude-sonnet-5-thinking-high }
+        codex: { model: gpt-6.2-sol, effort: medium }
   aggressive:
     name: Aggressive
     summary: One step stronger on every tier, spending more of each window before switching.
     quota: { criticalThreshold: 95, stopAt: 98 }
     tiers:
       cheap:
-        claude: { model: sonnet, effort: low }
-        codex: { effort: medium }
+        cursor: { model: claude-sonnet-5-thinking-high }
+        codex: { model: gpt-6.2-sol, effort: medium }
       standard:
-        claude: { model: opus, effort: medium }
-        codex: { effort: high }
+        cursor: { model: claude-opus-5-thinking-high }
+        codex: { model: gpt-6.3-astra, effort: high }
 
 pickOrder:
   - { when: "Narrow, clear task touching up to about 3 files", playbook: direct }
@@ -136,8 +149,6 @@ playbooks:
         does: Implement one unit.
         returns: Changed files, checks run, failures and risks.
         rules:
-          - if: [deep, claude-opus-above:50]
-            use: { model: sonnet, effort: high }
           - if: deep
             use: { tier: strong }
           - if: [risky, light]
@@ -164,8 +175,6 @@ playbooks:
         rules:
           - if: budget-low
             use: { tier: standard, effort: high }
-          - if: claude-low
-            use: { provider: codex, effort: xhigh }
 
   direct:
     name: Direct
@@ -230,9 +239,6 @@ playbooks:
         after: replan
         then: recheck
         does: Apply the revised steps.
-        rules:
-          - if: claude-low
-            use: { provider: codex, effort: xhigh }
 
   plan-big-execute-small:
     name: Plan big, execute small
@@ -363,9 +369,6 @@ playbooks:
         if: stuck
         does: Read only the status and the cited files, then answer the decision.
         limit: At most 3 consults per task.
-        rules:
-          - if: claude-low
-            use: { provider: codex, effort: xhigh }
       - id: resume
         role: executor
         tier: standard
@@ -480,7 +483,7 @@ playbooks:
         workers: 3
         isolate: true
         runner: parallel
-        does: 2 or 3 independent attempts; mix Claude and Codex when both are installed.
+        does: 2 or 3 independent attempts; use Codex for changes and Cursor for independent analysis.
         returns: Diff and test results.
         gate: At least one attempt passes the tests.
       - id: strong-attempt
@@ -535,9 +538,6 @@ playbooks:
         with: conventions
         does: Two-stage review Stage 2 — adversarial quality review looking only for real bugs, failure scenarios, and weakened tests in the diff.
         returns: Findings with file:line and a failure scenario.
-        rules:
-          - if: claude-opus-above:80
-            use: { model: sonnet, effort: high }
       - id: validate
         role: validator
         tier: strong

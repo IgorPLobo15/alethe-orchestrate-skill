@@ -95,7 +95,7 @@ console.log(JSON.stringify(traceSection({ nodes: [node], sim: { reached: new Set
 
     def test_editor_embeds_the_effective_playbooks_and_live_quota_without_opening(self):
         now = dt.datetime.now(dt.timezone.utc)
-        runner.save_usage(self.policy, {"provider": "claude", "source": "fixture", "observedAt": now.isoformat(), "windows": {
+        runner.save_usage(self.policy, {"provider": "codex", "source": "fixture", "observedAt": now.isoformat(), "windows": {
             "5h": {"usedPercent": 26.4, "resetsAt": (now + dt.timedelta(hours=2)).isoformat()},
             "week": {"usedPercent": 69, "resetsAt": (now + dt.timedelta(hours=48, minutes=30)).isoformat()}}})
         target = self.root / "out" / "page.html"
@@ -106,10 +106,10 @@ console.log(JSON.stringify(traceSection({ nodes: [node], sim: { reached: new Set
         payload = json.loads(out)
         self.assertEqual(Path(payload["path"]), target.resolve())
         self.assertFalse(payload["opened"])
-        self.assertEqual(payload["liveUsage"], ["claude"])
+        self.assertEqual(payload["liveUsage"], ["codex"])
         yaml, usage, _ = self.blocks(target.read_text(encoding="utf-8"))
         self.assertEqual(yaml, runner.bundled_playbooks_path().read_text(encoding="utf-8").rstrip("\n"))
-        self.assertEqual(usage, {"claude": {"short": 26, "week": 69, "opus": 0, "reset": 49, "expires": None}})
+        self.assertEqual(usage, {"codex": {"short": 26, "week": 69, "month": 0, "reset": 49, "expires": None}})
 
     def test_editor_prefers_the_user_copy_escapes_script_ends_and_opens_the_page(self):
         copy = Path(os.environ["ALETHE_ORCHESTRATE_PLAYBOOKS"])
