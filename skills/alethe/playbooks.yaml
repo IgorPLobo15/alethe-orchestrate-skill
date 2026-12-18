@@ -30,8 +30,8 @@ adapters:
   cursor:
     checked: true
     command: cursor-agent
-    args: [--print, --mode, ask, --output-format, text]
-    promptTransport: stdin
+    args: [--print, --output-format, text]
+    promptTransport: argument
     outputFormat: text
     modelFlag: --model
 
@@ -483,7 +483,7 @@ playbooks:
         workers: 3
         isolate: true
         runner: parallel
-        does: 2 or 3 independent attempts; use Codex for changes and Cursor for independent analysis.
+        does: 2 or 3 independent attempts; split independent implementations between Codex and Cursor in separate worktrees.
         returns: Diff and test results.
         gate: At least one attempt passes the tests.
       - id: strong-attempt

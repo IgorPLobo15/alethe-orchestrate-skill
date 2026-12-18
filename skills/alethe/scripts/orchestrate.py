@@ -2477,7 +2477,7 @@ def validate_plan(
         isolate = item.get("isolate", False)
         if not isinstance(isolate, bool):
             raise PlanError(f"worker {worker_id} isolate must be a boolean")
-        if verify_read_only:
+        if verify_read_only or adapter_id == "cursor":
             isolate = True
         elif isolate and mode != "write":
             raise PlanError(f"worker {worker_id} only needs isolate in write mode")
@@ -2551,8 +2551,6 @@ def validate_plan(
         if "cursor" in adapters and set(settings["providers"]) == {"codex", "cursor"}:
             # Custom adapters require explicit selection. Never fall back to standalone CLIs.
             routing_policy = {**policy, "providerOrder": [p for p in policy["providerOrder"] if p == "codex"]}
-            if adapter_id == "cursor" and mode != "read-only":
-                raise PlanError("Cursor uses ask mode in this profile. Use Codex for writes.")
         chosen_provider = choose_provider(requested_provider, normalized, routing_policy)
         normalized["provider"] = chosen_provider
         if chosen_provider == requested_provider:
@@ -2947,6 +2945,27 @@ def shim_target(shim: Path) -> Optional[List[str]]:
     return launch
 
 
+def cursor_launch(executable: str) -> List[str]:
+    """Avoid cmd.exe expansion of prompts in the Windows Cursor launcher."""
+    if not is_batch_file(executable):
+        return [executable]
+    folder = Path(executable).resolve().parent
+    versions = folder / "versions"
+    candidates = [folder]
+    if versions.is_dir():
+        def version_key(path: Path) -> Tuple[int, ...]:
+            return tuple(int(n) for n in re.findall(r"\d+", path.name.rsplit("-", 1)[0]))
+
+        builds = [p for p in versions.iterdir() if re.fullmatch(
+            r"\d{4}\.\d{1,2}\.\d{1,2}(?:-\d{2}-\d{2}-\d{2})?-[a-f0-9]+", p.name)]
+        candidates.extend(sorted(builds, key=version_key, reverse=True))
+    for build in candidates:
+        node, script = build / "node.exe", build / "index.js"
+        if node.is_file() and script.is_file():
+            return [str(node), str(script)]
+    return launch_command(executable)
+
+
 def launch_command(executable: str) -> List[str]:
     if not is_batch_file(executable):
         return [executable]
@@ -3147,7 +3166,9 @@ def build_invocation(
         args.append(f"--prompt={worker['task']}")
         return args, False, "jsonl", result_path
 
-    launch = launch_command(resolve_executable(worker["command"]))
+    executable = resolve_executable(worker["command"])
+    cursor = worker.get("adapter") == "cursor"
+    launch = cursor_launch(executable) if cursor else launch_command(executable)
     replacements = {"{cwd}": str(cwd), "{result}": str(result_path)}
     custom_args = []
     for raw in worker["args"]:
@@ -3155,6 +3176,16 @@ def build_invocation(
         for marker, replacement in replacements.items():
             value = value.replace(marker, replacement)
         custom_args.append(value)
+    if cursor:
+        # Older copies of the bundled adapter had Ask hard-coded for every task.
+        if custom_args == ["--print", "--mode", "ask", "--output-format", "text"]:
+            custom_args = ["--print", "--output-format", "text"]
+        if mode == "read-only":
+            custom_args.extend(["--mode", "ask"])
+        trusted = os.environ.get("ALETHE_CURSOR_TRUST_ROOT")
+        if (trusted and Path(trusted).is_absolute()
+                and Path(trusted).resolve() == checkout_root(Path(worker["cwd"]))):
+            custom_args.append("--trust")
     pinned = [
         part
         for field, flag in (("model", "modelFlag"), ("effort", "effortFlag"))
@@ -3171,6 +3202,9 @@ def build_invocation(
             at -= 1
         custom_args[at:at] = pinned
     check_custom_safety(custom_args, worker.get("allowUnsafe", False), worker.get("trust", {}), worker.get("id", "?"))
+    if cursor:
+        # End option parsing before passing arbitrary multi-line task text.
+        return [*launch, *custom_args, "--", worker["task"]], False, worker["outputFormat"], result_path
     stdin_prompt = worker["promptTransport"] == "stdin"
     if not stdin_prompt:
         custom_args.append(worker["task"])

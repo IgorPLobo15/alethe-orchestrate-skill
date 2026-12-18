@@ -10,8 +10,13 @@ metadata:
 
 ## Codex and Cursor fork
 
-Use Codex for implementation and tests. For an independent review, research or planning
-with Gemini or Claude, select provider `cursor` explicitly with mode `read-only` and a tier.
+Choose Codex or Cursor for implementation, bug fixes and tests. When asked to code with
+Cursor, Gemini or Claude, select provider `cursor`, mode `write` and a tier. The runner
+isolates edits in a Git worktree based on HEAD. Include necessary uncommitted inputs with
+`seedPaths`, review the resulting diff, integrate the intended changes and run checks.
+For research, planning or review, select `cursor` with mode `read-only` (Ask).
+If Cursor requires workspace trust, explain that `ALETHE_CURSOR_TRUST_ROOT` must match
+the absolute checkout root. Only set it with user authorization for that repository.
 Use the Cursor adapter even if a standalone Claude executable is found. Never require
 separate Claude or Google credentials. Keep Cursor effort unset because its model ID
 encodes the variant. Do not add --force. Check availability with `cursor-agent models`.
@@ -121,7 +126,7 @@ Prefer Codex while every main window it reports (5h and week, or only month on C
 known, fresh and below `quota.criticalThreshold`: its subscription quota left at reset is lost. Honor `billing` in
 `alethe-prices.json` and `passive.prefer`; compare API prices and ask before using that provider,
 even if its rate-limit windows have room. Run each bounded Codex unit as a one-worker `economy`
-wave through `new`, `run --detach`, and `wait`, pinning model and effort. When Codex is low, keep context-dependent work with the lead. For independent read-only
+wave through `new`, `run --detach`, and `wait`, pinning model and effort. When Codex is low, keep context-dependent work with the lead. For independent coding or
 analysis, offer Cursor and ask before using unknown or stale quota. Do not refresh Claude
 or Antigravity to estimate Cursor usage.
 

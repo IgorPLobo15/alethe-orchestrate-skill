@@ -30,9 +30,33 @@
 
 ## Fork para Codex e Cursor
 
-O Codex implementa e testa. Para pedir uma segunda opinião ao Gemini ou ao Claude,
-use o provedor `cursor` com `mode: read-only`. O adaptador usa a sessão do Cursor CLI
-(`cursor-agent`) em modo de consulta. Não requer Claude Code nem Antigravity.
+O Codex e o Cursor podem implementar funcionalidades, corrigir bugs e escrever testes.
+Peça, por exemplo, “Use o Cursor com Sonnet para corrigir o formulário e o Codex para revisar o diff”.
+O Cursor usa a sessão de `cursor-agent`, sem exigir Claude Code ou Antigravity.
+
+- Use `provider: cursor` com `mode: write` para programar. O Alethe cria uma worktree Git
+  a partir de HEAD. Revise o diff e integre as mudanças desejadas. Use `seedPaths` se
+  precisar incluir arquivos locais ainda sem commit.
+- Com `mode: read-only` ou sem modo explícito, o Cursor usa Ask. O Alethe verifica
+  se houve alterações na worktree.
+- Se o Cursor exigir confiança na nova pasta, autorize apenas um projeto que você conhece.
+  Na raiz do repositório, na sessão PowerShell que vai iniciar o Alethe, use
+  `$env:ALETHE_CURSOR_TRUST_ROOT = (Get-Location).Path`. O adaptador só acrescenta
+  `--trust` para essa raiz. Para encerrar, use `Remove-Item Env:ALETHE_CURSOR_TRUST_ROOT`.
+  A worktree separa os arquivos, mas não restringe comandos ao diretório. O adaptador
+  mantém as permissões do Cursor e não usa `--force`.
+
+Exemplo de plano para executar na raiz de um repositório Git com pelo menos um commit.
+
+```json
+{
+  "version": 1,
+  "workers": [{
+    "id": "formulario", "provider": "cursor", "mode": "write", "tier": "standard",
+    "cwd": ".", "task": "Corrija a validação do formulário e adicione um teste de regressão."
+  }]
+}
+```
 
 | Nível | Codex | Cursor |
 |---|---|---|

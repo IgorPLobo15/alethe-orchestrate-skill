@@ -30,8 +30,12 @@
 
 ## Codex and Cursor fork
 
-Codex handles edits and tests. For Gemini or Claude reviews, use `provider: cursor`
-with `mode: read-only`. This adapter uses the Cursor CLI session in Ask mode.
+Both Codex and Cursor can implement features, fix bugs and write tests. Select
+`provider: cursor` with `mode: write` for edits in a dedicated Git worktree based on HEAD.
+Review the diff before integrating changes. The default `read-only` mode uses Ask.
+If Cursor requires workspace trust, set `ALETHE_CURSOR_TRUST_ROOT` in the launch
+environment to the absolute root of a repository you trust. Only that root gets
+`--trust`. Worktrees do not sandbox shell commands. The adapter never adds `--force`.
 No standalone Claude Code or Antigravity account is required. Automatic routing uses Codex.
 See [playbooks.yaml](skills/alethe/playbooks.yaml) for the nine Codex IDs and Cursor tiers.
 Run `cursor-agent models` to check availability. Cursor quota and cost are unknown.
